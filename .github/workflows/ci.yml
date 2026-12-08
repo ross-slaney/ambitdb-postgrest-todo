@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck and build React app
+        run: npm run build
+      - name: Pull AmbitDB and stock PostgREST images
+        run: |
+          docker pull ghcr.io/ross-slaney/ambitdb:0.4.0
+          docker pull postgrest/postgrest:v12.2.8
+      - name: Run resource-tree PostgREST + OIDC E2E tests
+        run: npm run test:e2e
